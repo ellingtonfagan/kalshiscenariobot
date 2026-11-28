@@ -30,6 +30,14 @@ Note: this echoes the Aug 2026 "frozen gist" incident fixed by PR #12
 (`oversight-20260805-cycles-stopped-stale-branch`) — that fix addressed a stale
 branch, not gist-staleness detection, so the underlying blind spot survived.
 
+**Update (2026-11-28 check):** re-fetched the same gist URL. Byte-identical to the
+2026-11-22 snapshot above — same `last_success_hours=10.845`, same
+`last_cycle=2026-08-27T00:08:35.765807-04:00`, same host/commit. 6 days have passed
+with zero change, confirming this is a dead publisher, not a slow one. Elapsed since
+`last_cycle` is now ~93 days / ~2248 hours, still reported as `10.845`. No new
+`oversight-*` PR opened for this reason — updating this one in place per the
+dedup rule rather than filing a duplicate.
+
 ## 2. Suspected root cause(s)
 
 1. **`format_monitor_md` never emits `generated_at`** —
