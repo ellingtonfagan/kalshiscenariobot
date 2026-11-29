@@ -38,6 +38,13 @@ with zero change, confirming this is a dead publisher, not a slow one. Elapsed s
 `oversight-*` PR opened for this reason — updating this one in place per the
 dedup rule rather than filing a duplicate.
 
+**Update (2026-11-29 check):** re-fetched again. Still byte-identical — same
+`last_success_hours=10.845`, same `last_cycle=2026-08-27T00:08:35.765807-04:00`,
+same host/commit. `main` is also unchanged since `be48316` (2026-08-18); no fix
+has landed. Elapsed since `last_cycle` is now ~94 days / ~2272 hours. Three
+`oversight-*` PRs (#20, #21, #22) are open and unaddressed. Still no new PR for
+this reason per the dedup rule.
+
 ## 2. Suspected root cause(s)
 
 1. **`format_monitor_md` never emits `generated_at`** —
