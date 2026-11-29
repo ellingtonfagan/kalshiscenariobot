@@ -45,6 +45,16 @@ has landed. Elapsed since `last_cycle` is now ~94 days / ~2272 hours. Three
 `oversight-*` PRs (#20, #21, #22) are open and unaddressed. Still no new PR for
 this reason per the dedup rule.
 
+**Update (2026-11-29 12:15 UTC check):** re-fetched again, ~8h after the
+previous check in this same calendar day. Still byte-identical to every prior
+snapshot — same `last_success_hours=10.845`, same
+`last_cycle=2026-08-27T00:08:35.765807-04:00`, same host/commit. `main` is
+still at `be48316`. This is the 4th consecutive check (2026-11-22, 2026-11-28,
+2026-11-29 04:16 UTC, 2026-11-29 12:15 UTC) finding the identical frozen gist
+with zero human action on #20/#21/#22. Elapsed since `last_cycle` is now ~94.3
+days / ~2264 hours. Per the dedup rule, updating this PR in place rather than
+filing a 4th duplicate.
+
 ## 2. Suspected root cause(s)
 
 1. **`format_monitor_md` never emits `generated_at`** —
