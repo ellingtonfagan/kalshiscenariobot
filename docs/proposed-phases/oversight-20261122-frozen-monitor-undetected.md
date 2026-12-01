@@ -147,3 +147,15 @@ Fresh `curl`: byte-for-byte identical to the 2026-08-27 freeze point — `last_s
 No new diagnosis to add — the root cause (monitor reports a point-in-time `last_success_hours` computed once rather than a live wall-clock delta, so a dead publisher reads identical to a momentarily-slow one) stands as proposed above. Flagging this update to the user now because the last push notification on the related PR #20 went out 2026-11-22T04:15 UTC, eight days ago, and this check is sending a fresh one today rather than letting a fully dead bot go unmentioned indefinitely.
 
 No live-gate code touched.
+
+---
+
+## Update 2026-12-01T12:15 UTC: still frozen, now ~96.3d/~2320h stale
+
+Fresh `curl`: byte-for-byte identical to the 2026-08-27 freeze point — `last_success_hours=10.845` (unchanged since the freeze, confirming this field is the detection gap this PR targets), `last_cycle=2026-08-27T00:08:35.765807-04:00`, `delivery.last_success=2026-08-27T14:30:02.695884+00:00`, `pending_prs=20,21`. Elapsed since `delivery.last_success` = 2309.75h/96.24d; elapsed since `last_cycle` = 2320.11h/96.67d.
+
+`git fetch`: `main`@`be48316` unchanged since 2026-08-18 — no fix has landed for either this detection-gap issue or the underlying cron stall (PR #20, updated alongside this one). PR #21 (`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged.
+
+No new diagnosis to add — root cause stands as proposed above. No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~32h ago) and nothing has changed since.
+
+No live-gate code touched.
