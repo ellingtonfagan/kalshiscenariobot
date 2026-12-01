@@ -159,3 +159,13 @@ Fresh `curl`: byte-for-byte identical to the 2026-08-27 freeze point — `last_s
 No new diagnosis to add — root cause stands as proposed above. No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~32h ago) and nothing has changed since.
 
 No live-gate code touched.
+
+---
+
+## Update 2026-12-01T20:15 UTC: still frozen, ~96.7 days — no change since the 12:15 check
+
+Fresh `curl` of the raw gist URL: still byte-identical to every prior snapshot since 2026-08-27 (`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35`, host/commit unchanged). `main`@`be48316` unchanged since 2026-08-18 — no fix has landed for either this detection-gap issue or the underlying cron stall (PR #20, updated alongside this one). PR #21 (`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged.
+
+No new diagnosis to add — root cause stands as proposed above. No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~40h ago), well short of the ~8-day cadence, and nothing has changed since.
+
+No live-gate code touched.
