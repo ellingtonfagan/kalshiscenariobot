@@ -356,3 +356,15 @@ Fresh `curl` of the raw gist URL: byte-for-byte identical to the 2026-08-27 free
 Same conclusion as every prior update: not a code bug this session can fix remotely — the host (`Ellingtons-MacBook-Pro-4.local`) needs physical attention (`pmset -g log`, `launchctl list | grep com.nbabot`). The last push notification for this condition went out 2026-11-30T04:16 UTC, roughly 24 hours ago; nothing about the underlying state has changed since then (the 12:16 and 20:15 checks on 11-30 already confirmed this and didn't re-notify either), so this check doesn't send another — repeating an unchanged alert every 8h would just be noise, and it is not yet near the ~8-day quiet-stretch threshold that triggered the last reminder. Recommendation unchanged. PR #21 remains open against this same frozen snapshot and is likely moot until the host is back up.
 
 No live-gate code touched. Guardrails: no commit/push beyond this doc, no live env vars, no live orders, no live-gate edits.
+
+---
+
+## Update 2026-12-01T12:15 UTC: still frozen, ~96.3 days — no change since the 04:15 check, not re-notifying
+
+Fresh `curl` of the raw gist URL: byte-for-byte identical to the 2026-08-27 freeze point, same as every prior check — `last_cycle=2026-08-27T00:08:35.765807-04:00 edges=0 orders=0 hard_error=None`, `last_success_hours=10.845` (still frozen at the same wrong value as every check since the freeze), `delivery.last_success=2026-08-27T14:30:02.695884+00:00`, `trends.cycle_success=1.0`, `pnl.all_time=$81.8639`, `pending_prs=20,21`. Elapsed since `delivery.last_success` to this check's fire time (2026-12-01T12:15:05Z) = 2309.75h / 96.24d. Elapsed since `last_cycle` = 2320.11h / 96.67d.
+
+`git fetch`: `main`@`be48316` (unchanged), this PR's branch (pre-this-commit)@`8956ce7`, PR #21's branch (`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) — all unchanged since the last check. PR #22 (`oversight-20261122-frozen-monitor-undetected`) still at `b5ea44b` as of this check; its PR body is being updated alongside this one.
+
+Same conclusion as every prior update: not a code bug this session can fix remotely — the host (`Ellingtons-MacBook-Pro-4.local`) needs physical attention (`pmset -g log`, `launchctl list | grep com.nbabot`). The last push notification for this condition went out 2026-11-30T04:16 UTC, roughly 32 hours ago; nothing about the underlying state has changed since then (the 12:16, 20:15 checks on 11-30 and the 04:15 check on 12-01 already confirmed this and didn't re-notify either), so this check doesn't send another — repeating an unchanged alert every 8h would just be noise, and it is not yet near the ~8-day quiet-stretch threshold that triggered the last reminder. Recommendation unchanged. PR #21 remains open against this same frozen snapshot and is likely moot until the host is back up.
+
+No live-gate code touched. Guardrails: no commit/push beyond this doc, no live env vars, no live orders, no live-gate edits.
