@@ -169,3 +169,13 @@ Fresh `curl` of the raw gist URL: still byte-identical to every prior snapshot s
 No new diagnosis to add — root cause stands as proposed above. No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~40h ago), well short of the ~8-day cadence, and nothing has changed since.
 
 No live-gate code touched.
+
+---
+
+## Update 2026-12-02T20:14 UTC: still frozen, ~97.2 days (delivery) / ~97.7 days (last_cycle) — no change since the 12:16 check
+
+Fresh `curl` of the raw gist URL: still byte-identical to every prior snapshot since 2026-08-27 (`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`, `delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host=`Ellingtons-MacBook-Pro-4.local`, `commit=40b1b5374d79aca6254ec7565c611d523a2b2152`, `pending_prs=20,21`). Elapsed since `delivery.last_success` = 2333.7h/97.24d; elapsed since `last_cycle` = 2344.1h/97.67d. `main`@`be48316` unchanged since 2026-08-18 — no fix has landed for either this detection-gap issue or the underlying cron stall (PR #20, updated alongside this one). PR #21 (`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged.
+
+No new diagnosis to add — root cause stands as proposed above. No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~64h ago), well short of the ~8-day cadence, and nothing has changed since.
+
+No live-gate code touched.
