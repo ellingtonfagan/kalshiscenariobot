@@ -392,3 +392,19 @@ Fresh `curl` of the raw gist URL: byte-for-byte identical to the 2026-08-27 free
 Same conclusion as every prior update: not a code bug this session can fix remotely — the host (`Ellingtons-MacBook-Pro-4.local`) needs physical attention (`pmset -g log`, `launchctl list | grep com.nbabot`). The last push notification for this condition went out 2026-11-30T04:16 UTC, roughly 64 hours ago; nothing about the underlying state has changed since then, so this check doesn't send another — repeating an unchanged alert every 8h would just be noise, and it is not yet near the ~8-day quiet-stretch threshold that triggered the last reminder. Recommendation unchanged. PR #21 remains open against this same frozen snapshot and is likely moot until the host is back up.
 
 No live-gate code touched. Guardrails: no commit/push beyond this doc, no live env vars, no live orders, no live-gate edits.
+
+**Update (2026-12-03 12:15 UTC):** re-checked, ~8h after the previous entry — on
+schedule. Still byte-for-byte identical to the 2026-08-27 freeze point
+(`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35`, `delivery.last_success=
+2026-08-27T14:30:02`, host=`Ellingtons-MacBook-Pro-4.local`,
+`commit=40b1b5374d79aca6254ec7565c611d523a2b2152`, `pending_prs=20,21`). `main` still
+at `be48316`, unchanged since 2026-08-18. Elapsed since `delivery.last_success` is now
+~97.9 days / ~2349.8 hours; since `last_cycle`, ~98.3 days / ~2360.1 hours. PR #21 and
+PR #22 branches unchanged in substance since the last check-in. No push notification
+sent this cycle — the last reminder (2026-11-30 04:16 UTC) was ~80 hours ago, still
+short of the ~8-day cadence, and nothing has changed since. Same root-cause conclusion
+as every check since 2026-08-27: not a code bug fixable remotely, the host
+(`Ellingtons-MacBook-Pro-4.local`) needs physical attention (`pmset -g log`,
+`launchctl list | grep com.nbabot`).
+
+No live-gate code touched. Guardrails: no commit/push beyond this doc, no live env vars, no live orders, no live-gate edits.
