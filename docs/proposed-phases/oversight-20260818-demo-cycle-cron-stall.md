@@ -408,3 +408,21 @@ as every check since 2026-08-27: not a code bug fixable remotely, the host
 `launchctl list | grep com.nbabot`).
 
 No live-gate code touched. Guardrails: no commit/push beyond this doc, no live env vars, no live orders, no live-gate edits.
+
+**Update (2026-12-04 04:15 UTC):** re-checked, ~24h after the previous entry. Still
+byte-for-byte identical to the 2026-08-27 freeze point (`last_success_hours=10.845`,
+`last_cycle=2026-08-27T00:08:35.765807-04:00 edges=0 orders=0 hard_error=None`,
+`delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host=
+`Ellingtons-MacBook-Pro-4.local`, `commit=40b1b5374d79aca6254ec7565c611d523a2b2152`,
+`pending_prs=20,21`). `main` still at `be48316` (unchanged since 2026-08-18). PR #21
+(`97a07d4`) and PR #22 (`02bd756`) branches unchanged in substance since the last
+check-in; `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged. Elapsed since
+`delivery.last_success` is now ~98.6 days / ~2365.8 hours; since `last_cycle`, ~99.0
+days / ~2376.1 hours — the freeze has now passed the 99-day mark. No push notification
+sent this cycle — the last reminder (2026-11-30 04:16 UTC) was ~96 hours (4 days) ago,
+still short of the ~8-day cadence, and nothing about the underlying state has changed.
+Same root-cause conclusion as every check since 2026-08-27: not a code bug fixable
+remotely, the host (`Ellingtons-MacBook-Pro-4.local`) needs physical attention
+(`pmset -g log`, `launchctl list | grep com.nbabot`).
+
+No live-gate code touched. Guardrails: no commit/push beyond this doc, no live env vars, no live orders, no live-gate edits.
