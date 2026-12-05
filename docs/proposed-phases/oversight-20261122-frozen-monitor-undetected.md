@@ -231,3 +231,13 @@ Fresh `curl` of the raw gist URL: still byte-identical to every prior snapshot s
 No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~5.3d ago), still short of the ~8-day cadence established above, and nothing has changed since. Next check due ~2026-12-05T20:15 UTC; cadence threshold (~8 days post-notification, i.e. ~2026-12-08) will likely be crossed within the next 1-2 checks — will notify then if still unresolved.
 
 No live-gate code touched.
+
+## Update 2026-12-05T20:16 UTC: still frozen, now ~100.7d/~2416.1h stale
+
+Fresh `curl` of the raw gist URL: still byte-identical to every prior snapshot since 2026-08-27 (`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`, `delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host=`Ellingtons-MacBook-Pro-4.local`, `commit=40b1b5374d79aca6254ec7565c611d523a2b2152`, `pending_prs=20,21`). Elapsed since `delivery.last_success` = 2405.78h/100.24d; elapsed since `last_cycle` = 2416.13h/100.67d.
+
+`git fetch`: `main`@`be48316` still unchanged since 2026-08-18. PR #21 (`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged. PRs #20, #21, #22 all still open with zero human action. No new diagnosis to add — root cause stands as proposed above.
+
+No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~5.7d ago), still short of the ~8-day cadence established above. Next due around 2026-12-08 if still unresolved.
+
+No live-gate code touched.
