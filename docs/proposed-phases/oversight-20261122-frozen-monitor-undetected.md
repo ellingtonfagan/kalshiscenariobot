@@ -1,0 +1,243 @@
+# Codex prompt: monitor gist freshness is invisible, so a dead publisher reads as "red, no cycle in 8h" forever
+
+## 1. What's real
+
+Current gist (`https://gist.githubusercontent.com/ellingtonfagan/01680ea910e51feb0bb95183f841efcb/raw`), fetched 2026-11-22:
+
+```
+# monitor NBA-2026-FINALS-G3
+- severity: red reasons=no successful cycle in >8h
+## alive
+- alive: False last_success_hours=10.845
+- last_cycle: 2026-08-27T00:08:35.765807-04:00 edges=0 orders=0 hard_error=None
+- host: Ellingtons-MacBook-Pro-4.local commit=40b1b5374d79aca6254ec7565c611d523a2b2152
+```
+
+`last_success_hours=10.845` against `last_cycle=2026-08-27T00:08:35`, implies this
+snapshot was *generated* around `2026-08-27T10:5x` ET. Today is 2026-11-22 — roughly
+87 days / ~2088 hours after that generation time, not 10.845 hours. The gist has not
+changed since. This is not "bot idle for 8h", it is "the process that publishes this
+gist stopped running months ago," and nothing in the pipeline says so.
+
+Corroborating: `git log` shows the last commit on `main` (`be48316`) and the last
+`oversight-*` PR (`#19`, merged `770416c`) both landed 2026-08-18 — this recurring
+8-hourly check itself did not fire again until now either. Both the bot host and the
+oversight check went dark around the same window. The repo-fixable part of this is
+the gist/monitor side; the scheduled-check gap is a Claude Code Remote trigger issue
+outside this repo and is being raised to the user directly, not via this PR.
+
+Note: this echoes the Aug 2026 "frozen gist" incident fixed by PR #12
+(`oversight-20260805-cycles-stopped-stale-branch`) — that fix addressed a stale
+branch, not gist-staleness detection, so the underlying blind spot survived.
+
+**Update (2026-11-28 check):** re-fetched the same gist URL. Byte-identical to the
+2026-11-22 snapshot above — same `last_success_hours=10.845`, same
+`last_cycle=2026-08-27T00:08:35.765807-04:00`, same host/commit. 6 days have passed
+with zero change, confirming this is a dead publisher, not a slow one. Elapsed since
+`last_cycle` is now ~93 days / ~2248 hours, still reported as `10.845`. No new
+`oversight-*` PR opened for this reason — updating this one in place per the
+dedup rule rather than filing a duplicate.
+
+**Update (2026-11-29 check):** re-fetched again. Still byte-identical — same
+`last_success_hours=10.845`, same `last_cycle=2026-08-27T00:08:35.765807-04:00`,
+same host/commit. `main` is also unchanged since `be48316` (2026-08-18); no fix
+has landed. Elapsed since `last_cycle` is now ~94 days / ~2272 hours. Three
+`oversight-*` PRs (#20, #21, #22) are open and unaddressed. Still no new PR for
+this reason per the dedup rule.
+
+**Update (2026-11-29 12:15 UTC check):** re-fetched again, ~8h after the
+previous check in this same calendar day. Still byte-identical to every prior
+snapshot — same `last_success_hours=10.845`, same
+`last_cycle=2026-08-27T00:08:35.765807-04:00`, same host/commit. `main` is
+still at `be48316`. This is the 4th consecutive check (2026-11-22, 2026-11-28,
+2026-11-29 04:16 UTC, 2026-11-29 12:15 UTC) finding the identical frozen gist
+with zero human action on #20/#21/#22. Elapsed since `last_cycle` is now ~94.3
+days / ~2264 hours. Per the dedup rule, updating this PR in place rather than
+filing a 4th duplicate.
+
+## 2. Suspected root cause(s)
+
+1. **`format_monitor_md` never emits `generated_at`** —
+   `src/nbabot/monitor.py:837-851` (`format_monitor_md`). `MonitorSnapshot` carries a
+   `generated_at` field (`src/nbabot/monitor.py:25`, populated at
+   `src/nbabot/monitor.py:761`), but the markdown renderer only prints
+   `last_success_hours` and `last_cycle` (both derived from cycle data, not from when
+   the snapshot itself was produced). A reader of the published gist — human or this
+   oversight check — has no field to tell "snapshot is fresh, bot genuinely idle" apart
+   from "snapshot itself is months old because nothing has republished it."
+
+2. **`meta_check.py`'s gist-plausibility check is a trivially-passing year substring
+   match** — `src/nbabot/agents/meta_check.py:108-112`:
+   ```python
+   recent_marker = str(now.year) in gist_body or now.strftime("%Y-%m-%d") in gist_body
+   if "monitor" not in body_lower or not recent_marker:
+       failures.append("monitor gist content is not plausible")
+   ```
+   Any gist generated earlier in the *same calendar year* contains `"2026"` somewhere
+   (e.g. in `last_cycle: 2026-08-27...`), so `recent_marker` is `True` for a snapshot
+   that is months stale, as long as the clock hasn't rolled into a new year. This check
+   cannot catch the exact failure mode in section 1 — it would pass right now, feeding
+   this gist straight through as "plausible." (Also: `meta_check.py` runs on the same
+   host as the bot, so if the host itself is down, `meta_check` doesn't run either —
+   this check only protects against the monitor process dying while the host stays up.)
+
+## 3. Proposed fix
+
+Scope: `src/nbabot/monitor.py` and `src/nbabot/agents/meta_check.py` only. No
+cross-cutting refactor. Do not touch `live_execute.py`, any live-gate env var,
+`risk.py` thresholds, `sizing.py`, or `MIN_EDGE` values.
+
+- In `src/nbabot/monitor.py`, add a `generated_at` line to `format_monitor_md`'s
+  output, e.g. immediately after the `## alive` header or next to the `host:` line:
+  ```python
+  f"- generated_at: {s['generated_at']}",
+  ```
+  (Confirm the exact key `MonitorSnapshot.to_dict()` uses — it's `generated_at` per
+  the dataclass field at `src/nbabot/monitor.py:25`.)
+
+- In `src/nbabot/agents/meta_check.py`, replace the substring-based `recent_marker`
+  check (lines 108-112) with one that actually parses a `generated_at` (or equivalent)
+  timestamp out of the gist body and compares it to `now`, failing when it's older
+  than a small threshold (e.g. 1-2 hours, matching the monitor's own publish cadence —
+  check how often the publishing cron/launchd job is expected to run and use that as
+  the bound, not an arbitrary guess). Reuse `_parse_dt` already defined in that file.
+  If no parseable `generated_at` line is found in the gist body at all, that itself
+  should be a failure ("monitor gist missing generated_at"), not a silent pass.
+
+## 4. Tests to add
+
+- `tests/test_smoke.py` (where the existing `format_monitor_md` assertion lives, near
+  line 8049): assert the rendered markdown contains a `generated_at:` line matching
+  `snapshot.generated_at`.
+- A new focused test for `meta_check.run` (or a pure helper extracted from it) that
+  constructs a gist body whose `generated_at`-equivalent timestamp is e.g. 90 days old
+  but which still contains the current year string elsewhere (mirroring the real gist
+  above), and asserts the check now reports `"monitor gist content is not plausible"`
+  (or a clearer message like `"monitor gist is stale"`) instead of passing. This is the
+  test that would have caught the exact defect described in section 2 — the old
+  `now.year in gist_body` check would pass it today; the fixed check must fail it.
+- A second case with a genuinely fresh `generated_at` (a few minutes old) should still
+  pass, to confirm the new check isn't just always-failing.
+
+## 5. Verification checklist
+
+- `.venv/bin/pytest -q` — expect all existing tests still pass plus the new ones
+  (baseline before this change was `149 passed` per the most recent progress-doc
+  entry; confirm the new total includes +2/+3 for the added cases).
+- Run a real invocation that exercises `format_monitor_md` end-to-end, e.g. whatever
+  `ksobot` phase/status command renders the monitor markdown (check `src/nbabot/agents/monitor.py`
+  for the actual CLI entry point used in production), and visually confirm the output
+  now includes a `generated_at:` line with a real current timestamp.
+- `git diff --stat` expectation: changes confined to `src/nbabot/monitor.py`,
+  `src/nbabot/agents/meta_check.py`, and the test file(s) above — no changes to
+  `live_execute.py`, `risk.py`, `sizing.py`, or any live-gate env var plumbing.
+
+## 6. Guardrails
+
+No commit/push. No live env vars set. No live orders. Do not edit live gates.
+
+---
+
+## Update 2026-11-30T04:16 UTC: still frozen, now ~95.0d/~2280h stale (crossed the 95-day mark)
+
+Fresh `curl`: byte-for-byte identical to the 2026-08-27 freeze point — `last_success_hours=10.845` (unchanged since the freeze, confirming this field is the detection gap this PR targets), `last_cycle=2026-08-27T00:08:35.765807-04:00`, `delivery.last_success=2026-08-27T14:30:02.695884+00:00`, `pending_prs=20,21`. Elapsed since `delivery.last_success` = 2269.77h/94.57d; elapsed since `last_cycle` = 2280.13h/95.01d.
+
+`git fetch`: `main`@`be48316` unchanged since 2026-08-18 — no fix has landed for either this detection-gap issue or the underlying cron stall (PR #20, updated alongside this one). PR #21 (`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged.
+
+No new diagnosis to add — the root cause (monitor reports a point-in-time `last_success_hours` computed once rather than a live wall-clock delta, so a dead publisher reads identical to a momentarily-slow one) stands as proposed above. Flagging this update to the user now because the last push notification on the related PR #20 went out 2026-11-22T04:15 UTC, eight days ago, and this check is sending a fresh one today rather than letting a fully dead bot go unmentioned indefinitely.
+
+No live-gate code touched.
+
+---
+
+## Update 2026-12-01T12:15 UTC: still frozen, now ~96.3d/~2320h stale
+
+Fresh `curl`: byte-for-byte identical to the 2026-08-27 freeze point — `last_success_hours=10.845` (unchanged since the freeze, confirming this field is the detection gap this PR targets), `last_cycle=2026-08-27T00:08:35.765807-04:00`, `delivery.last_success=2026-08-27T14:30:02.695884+00:00`, `pending_prs=20,21`. Elapsed since `delivery.last_success` = 2309.75h/96.24d; elapsed since `last_cycle` = 2320.11h/96.67d.
+
+`git fetch`: `main`@`be48316` unchanged since 2026-08-18 — no fix has landed for either this detection-gap issue or the underlying cron stall (PR #20, updated alongside this one). PR #21 (`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged.
+
+No new diagnosis to add — root cause stands as proposed above. No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~32h ago) and nothing has changed since.
+
+No live-gate code touched.
+
+---
+
+## Update 2026-12-01T20:15 UTC: still frozen, ~96.7 days — no change since the 12:15 check
+
+Fresh `curl` of the raw gist URL: still byte-identical to every prior snapshot since 2026-08-27 (`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35`, host/commit unchanged). `main`@`be48316` unchanged since 2026-08-18 — no fix has landed for either this detection-gap issue or the underlying cron stall (PR #20, updated alongside this one). PR #21 (`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged.
+
+No new diagnosis to add — root cause stands as proposed above. No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~40h ago), well short of the ~8-day cadence, and nothing has changed since.
+
+No live-gate code touched.
+
+---
+
+## Update 2026-12-02T20:14 UTC: still frozen, ~97.2 days (delivery) / ~97.7 days (last_cycle) — no change since the 12:16 check
+
+Fresh `curl` of the raw gist URL: still byte-identical to every prior snapshot since 2026-08-27 (`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`, `delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host=`Ellingtons-MacBook-Pro-4.local`, `commit=40b1b5374d79aca6254ec7565c611d523a2b2152`, `pending_prs=20,21`). Elapsed since `delivery.last_success` = 2333.7h/97.24d; elapsed since `last_cycle` = 2344.1h/97.67d. `main`@`be48316` unchanged since 2026-08-18 — no fix has landed for either this detection-gap issue or the underlying cron stall (PR #20, updated alongside this one). PR #21 (`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged.
+
+No new diagnosis to add — root cause stands as proposed above. No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~64h ago), well short of the ~8-day cadence, and nothing has changed since.
+
+No live-gate code touched.
+
+## Update 2026-12-03T12:15 UTC: still frozen, now ~98.3d/~2360.1h stale
+
+Fresh `curl` of the raw gist URL: still byte-identical to every prior snapshot since 2026-08-27 (`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`, `delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host=`Ellingtons-MacBook-Pro-4.local`, `commit=40b1b5374d79aca6254ec7565c611d523a2b2152`, `pending_prs=20,21`). Elapsed since `delivery.last_success` = 2349.8h/97.91d; elapsed since `last_cycle` = 2360.1h/98.34d. `main`@`be48316` unchanged since 2026-08-18 — no fix has landed for either this detection-gap issue or the underlying cron stall (PR #20, updated alongside this one). PR #21 (`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged.
+
+No new diagnosis to add — root cause stands as proposed above. No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~80h ago), still short of the ~8-day cadence, and nothing has changed since.
+
+No live-gate code touched.
+
+## Update 2026-12-04T04:15 UTC: still frozen, now ~99.0d/~2376.1h stale
+
+Fresh `curl` of the raw gist URL: still byte-identical to every prior snapshot since 2026-08-27 (`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`, `delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host=`Ellingtons-MacBook-Pro-4.local`, `commit=40b1b5374d79aca6254ec7565c611d523a2b2152`, `pending_prs=20,21`). Elapsed since `delivery.last_success` = 2365.8h/98.57d; elapsed since `last_cycle` = 2376.1h/99.00d — past the 99-day mark. `main`@`be48316` unchanged since 2026-08-18 — no fix has landed for either this detection-gap issue or the underlying cron stall (PR #20, updated alongside this one). PR #21 (`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged.
+
+No new diagnosis to add — root cause stands as proposed above. No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~96h/4d ago), still short of the ~8-day cadence, and nothing has changed since.
+
+No live-gate code touched.
+
+## Update 2026-12-04T12:14 UTC: still frozen, now ~99.3d/~2384.1h stale
+
+Fresh `curl` of the raw gist URL: still byte-identical to every prior snapshot since 2026-08-27 (`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`, `delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host=`Ellingtons-MacBook-Pro-4.local`, `commit=40b1b5374d79aca6254ec7565c611d523a2b2152`, `pending_prs=20,21`). Elapsed since `delivery.last_success` = 2373.8h/98.91d; elapsed since `last_cycle` = 2384.1h/99.34d. `main`@`be48316` unchanged since 2026-08-18 — no fix has landed for either this detection-gap issue or the underlying cron stall (PR #20, updated alongside this one). PR #21 (`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged.
+
+No new diagnosis to add — root cause stands as proposed above. No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~104h/4.3d ago), still short of the ~8-day cadence, and nothing has changed since.
+
+No live-gate code touched.
+
+## Update 2026-12-04T20:15 UTC: still frozen, now ~99.7d/~2392.1h stale
+
+Fresh `curl` of the raw gist URL: still byte-identical to every prior snapshot since 2026-08-27 (`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`, `delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host=`Ellingtons-MacBook-Pro-4.local`, `commit=40b1b5374d79aca6254ec7565c611d523a2b2152`, `pending_prs=20,21`). Elapsed since `delivery.last_success` = 2381.8h/99.24d; elapsed since `last_cycle` = 2392.1h/99.67d. `main`@`be48316` unchanged since 2026-08-18 — no fix has landed for either this detection-gap issue or the underlying cron stall (PR #20, updated alongside this one). PR #21 (`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged.
+
+No new diagnosis to add — root cause stands as proposed above. No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~112h/4.7d ago), still short of the ~8-day cadence, and nothing has changed since.
+
+No live-gate code touched.
+
+## Update 2026-12-05T04:14 UTC: still frozen, now exactly ~100.0d/~2400h stale
+
+Fresh `curl` of the raw gist URL: still byte-identical to every prior snapshot since 2026-08-27 (`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`, `delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host=`Ellingtons-MacBook-Pro-4.local`, `commit=40b1b5374d79aca6254ec7565c611d523a2b2152`, `pending_prs=20,21`). Elapsed since `delivery.last_success` = 2389.75h/99.57d; elapsed since `last_cycle` = 2400.11h/100.00d — crossed the 100-day mark.
+
+`git fetch`: `main`@`be48316` still unchanged since 2026-08-18. PRs #20, #21, #22 all still open with zero human action. No new diagnosis to add — root cause stands as proposed above.
+
+No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~120h/5.0d ago), still short of the ~8-day cadence established above, and nothing has changed since. Will notify on the next check if still unresolved (would then be ~8-9 days since the last notification).
+
+No live-gate code touched.
+
+## Update 2026-12-05T12:15 UTC: still frozen, now ~100.3d/~2408.1h stale
+
+Fresh `curl` of the raw gist URL: still byte-identical to every prior snapshot since 2026-08-27 (`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`, `delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host=`Ellingtons-MacBook-Pro-4.local`, `commit=40b1b5374d79aca6254ec7565c611d523a2b2152`, `pending_prs=20,21`). Elapsed since `delivery.last_success` = 2397.76h/99.91d; elapsed since `last_cycle` = 2408.11h/100.34d.
+
+`git fetch`: `main`@`be48316` still unchanged since 2026-08-18. PR #21 (`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged. PRs #20, #21, #22 all still open with zero human action. No new diagnosis to add — root cause stands as proposed above.
+
+No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~5.3d ago), still short of the ~8-day cadence established above, and nothing has changed since. Next check due ~2026-12-05T20:15 UTC; cadence threshold (~8 days post-notification, i.e. ~2026-12-08) will likely be crossed within the next 1-2 checks — will notify then if still unresolved.
+
+No live-gate code touched.
+
+## Update 2026-12-05T20:16 UTC: still frozen, now ~100.7d/~2416.1h stale
+
+Fresh `curl` of the raw gist URL: still byte-identical to every prior snapshot since 2026-08-27 (`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`, `delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host=`Ellingtons-MacBook-Pro-4.local`, `commit=40b1b5374d79aca6254ec7565c611d523a2b2152`, `pending_prs=20,21`). Elapsed since `delivery.last_success` = 2405.78h/100.24d; elapsed since `last_cycle` = 2416.13h/100.67d.
+
+`git fetch`: `main`@`be48316` still unchanged since 2026-08-18. PR #21 (`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged. PRs #20, #21, #22 all still open with zero human action. No new diagnosis to add — root cause stands as proposed above.
+
+No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~5.7d ago), still short of the ~8-day cadence established above. Next due around 2026-12-08 if still unresolved.
+
+No live-gate code touched.
