@@ -289,3 +289,25 @@ Fresh `curl` of the raw gist URL: still byte-identical to every prior snapshot s
 No push notification sent this cycle: the last one went out 2026-11-30T04:16 UTC (~7.33d ago), still short of the ~8-day cadence established above. Next due ~2026-12-08 if still unresolved.
 
 No live-gate code touched.
+
+## Update 2026-12-07T20:15 UTC: still frozen, now ~102.67d/~2464.1h stale since `last_cycle`
+
+Fresh `curl`: byte-for-byte identical to every prior snapshot since the 2026-08-27 freeze
+point — `last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`,
+`delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host/commit unchanged,
+`pending_prs=20,21`. Elapsed since `last_cycle` = 102.67d; elapsed since
+`delivery.last_success` = 102.24d.
+
+`git fetch` of `main`: still at `be48316` (unchanged since 2026-08-18). PRs #19 (merged
+long ago), #20, #21, #22 (this one) — #20/#21/#22 remain open with zero human action
+across now 90+ automated re-check commits on this branch alone, spanning 2026-11-22
+through today. No new diagnosis to add; root cause and fix stand as proposed in section
+3 above (`src/nbabot/monitor.py` `format_monitor_md` missing `generated_at`;
+`meta_check.py:108-112`'s year-substring plausibility check).
+
+No push notification sent this cycle either: gap since the last one (2026-11-30T04:16
+UTC) is ~7.67d, still just under the ~8-day cadence established above. Next due at the
+following 8-hourly check (~2026-12-08T04:15 UTC), which will cross 8 days — flagging
+then unless this run's human review changes something first.
+
+No live-gate code touched.
