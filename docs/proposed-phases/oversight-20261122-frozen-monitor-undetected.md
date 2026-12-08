@@ -354,3 +354,25 @@ only ~8.0h, well short of the ~8-day cadence established above. Next notify stil
 ~2026-12-16 if unresolved by then.
 
 No live-gate code touched.
+
+## Update 2026-12-08T20:15 UTC: still frozen, now ~103.67d/~2488.1h stale since `last_cycle`
+
+Fresh `curl`: byte-for-byte identical to every prior snapshot since the 2026-08-27 freeze
+point — `last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`,
+`delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host/commit unchanged,
+`pending_prs=20,21`. Elapsed since `last_cycle` = 103.67d; elapsed since
+`delivery.last_success` = 103.24d.
+
+`git fetch` of `main`: still at `be48316` (unchanged since 2026-08-18). PR #21
+(`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged. PRs
+#20, #21, #22 (this one) all still open with zero human action, now 90+ consecutive
+automated re-check commits on this branch since 2026-11-22. No new diagnosis to add;
+root cause and fix stand as proposed in section 3 above (`src/nbabot/monitor.py`
+`format_monitor_md` missing `generated_at`; `meta_check.py:108-112`'s year-substring
+plausibility check).
+
+No push notification sent this cycle: gap since the last one (2026-12-08T04:15 UTC) is
+only ~16.0h, still well short of the ~8-day cadence established above. Next notify
+still due ~2026-12-16 if unresolved by then.
+
+No live-gate code touched.
