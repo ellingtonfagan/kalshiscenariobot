@@ -563,3 +563,26 @@ bug fixable remotely, the host (`Ellingtons-MacBook-Pro-4.local`) needs physical
 attention (`pmset -g log`, `launchctl list | grep com.nbabot`).
 
 No live-gate code touched. Guardrails: no commit/push beyond this doc, no live env vars, no live orders, no live-gate edits.
+
+
+**Update (2026-12-09 12:15 UTC):** re-checked, ~9.33 days after the previous
+entry (2026-12-07 12:15 UTC) — overdue on the ~8-day reminder cadence (last
+push notification was 2026-11-30 04:16 UTC, ~9.33 days ago; target ~8 days).
+Still byte-for-byte identical to the 2026-08-27 freeze point
+(`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00
+edges=0 orders=0 hard_error=None`,
+`delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host=
+`Ellingtons-MacBook-Pro-4.local`, `commit=40b1b5374d79aca6254ec7565c611d523a2b2152`,
+`pnl.all_time=$81.8639`, `trends.cycle_success=1.0`, `pending_prs=20,21`). `main`
+still at `be48316` (unchanged since 2026-08-18). PR #21 (`97a07d4`) unchanged;
+`codex/broad-slate-market-matcher` (`0e2ea4a`) unchanged; PR #22
+(`oversight-20261122-frozen-monitor-undetected`) advanced to `2b80979` (its
+own routine check-in commits, same nature as this one). Elapsed since
+`delivery.last_success` is now ~103.91 days / ~2493.75 hours; since
+`last_cycle`, ~104.34 days / ~2504.11 hours. Push notification sent this
+cycle, since the ~8-day cadence was overdue. Same root-cause conclusion as
+every check since 2026-08-27: not a code bug fixable remotely, the host
+(`Ellingtons-MacBook-Pro-4.local`) needs physical attention (`pmset -g log`,
+`launchctl list | grep com.nbabot`).
+
+No live-gate code touched. Guardrails: no commit/push beyond this doc, no live env vars, no live orders, no live-gate edits.
