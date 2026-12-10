@@ -452,3 +452,36 @@ only ~48.0h/2.0d, still well short of the ~8-day cadence established above. Next
 still due ~2026-12-16 if unresolved by then.
 
 No live-gate code touched.
+
+## Update 2026-12-10T12:15 UTC: still frozen, now ~105.34d/~2528.11h stale since `last_cycle`
+
+Fresh `curl`: byte-for-byte identical to every prior snapshot since the 2026-08-27 freeze
+point — `last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`,
+`delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host/commit unchanged
+(`Ellingtons-MacBook-Pro-4.local` / `40b1b5374d79aca6254ec7565c611d523a2b2152`),
+`pending_prs=20,21`. Elapsed since `last_cycle` = 2528.11h/105.34d; elapsed since
+`delivery.last_success` = 2517.75h/104.91d.
+
+`git fetch` of `main`: still at `be48316` (unchanged since 2026-08-18). PR #21
+(`97a07d4`) and `codex/broad-slate-market-matcher` (`0e2ea4a`) also unchanged. PRs
+#20, #21, #22 (this one) all still open with zero human action. No new diagnosis to
+add; root cause and fix stand as proposed in section 3 above (`src/nbabot/monitor.py`
+`format_monitor_md` missing `generated_at`; `meta_check.py:108-112`'s year-substring
+plausibility check).
+
+Also found this cycle: both this PR's and PR #20's descriptions on GitHub are again
+showing the literal `@/tmp/.../scratchpad/pr{20,22}_body.txt` placeholder rather than
+real text — the 2026-12-09T04:15 fix (noted above) did not persist, because a later
+check-in re-ran `gh pr create`/`gh pr edit --body "@file"` without the `@`-expansion
+fix (and `gh pr edit` is porcelain, refused in this session anyway — GraphQL-backed).
+Fixed both via `gh api -X PATCH repos/.../pulls/{n} -F body=@file` (note: `-F`, not
+`-f` — tested both; `-f` sends the literal string `@/path`, only `-F`'s raw-field mode
+actually reads and substitutes the file's contents) and verified by re-fetching each
+PR before moving on. If this keeps regressing, the fix needs to go into whatever
+script/prompt future check-ins copy from, not just be reapplied each time.
+
+No push notification sent this cycle: gap since the last confirmed one (2026-12-08T04:15 UTC)
+is only ~56.25h/~2.34d, still well short of the ~8-day cadence established above. Next
+notify still due ~2026-12-16 if unresolved by then.
+
+No live-gate code touched.
