@@ -586,3 +586,30 @@ every check since 2026-08-27: not a code bug fixable remotely, the host
 `launchctl list | grep com.nbabot`).
 
 No live-gate code touched. Guardrails: no commit/push beyond this doc, no live env vars, no live orders, no live-gate edits.
+
+**Update (2026-12-10 04:15 UTC):** re-checked, ~16h after the previous entry. Still
+byte-for-byte identical to the 2026-08-27 freeze point (`last_success_hours=10.845`,
+`last_cycle=2026-08-27T00:08:35.765807-04:00 edges=0 orders=0 hard_error=None`,
+`delivery.last_success=2026-08-27T14:30:02.695884+00:00`,
+host=`Ellingtons-MacBook-Pro-4.local`, `commit=40b1b5374d79aca6254ec7565c611d523a2b2152`,
+`pnl.all_time=$81.8639`, `trends.cycle_success=1.0`, `pending_prs=20,21`). `main` still
+at `be48316` (unchanged since 2026-08-18). PR #21 (`97a07d4`) unchanged;
+`codex/broad-slate-market-matcher` (`0e2ea4a`) unchanged; PR #22
+(`oversight-20261122-frozen-monitor-undetected`) also updated alongside this one.
+Elapsed since `delivery.last_success` is now ~104.57 days / ~2509.75 hours; since
+`last_cycle`, ~105.00 days / ~2520.11 hours — crossed the 105-day mark.
+
+Noting a discrepancy for the record rather than silently picking one side: this doc's
+prior entry (2026-12-09 12:15 UTC) says a push notification went out that cycle
+because the last one was believed to be 2026-11-30 04:16 UTC (~9.33 days, overdue).
+PR #22's doc instead records the last notification as 2026-12-08 04:15 UTC, with no
+notification sent at the 2026-12-09 12:15 or 20:14 checks. Both docs are updated by
+separate automated check-ins and neither has access to an actual notification-send
+log, so this can't be fully reconciled here. Using the more recent of the two claimed
+times (2026-12-09 12:15 UTC, ~16h ago) as the conservative baseline either way: that
+is well inside the ~8-day cadence, so no notification is sent this cycle regardless of
+which record is accurate. Same root-cause conclusion as every check since 2026-08-27:
+not a code bug fixable remotely, the host (`Ellingtons-MacBook-Pro-4.local`) needs
+physical attention (`pmset -g log`, `launchctl list | grep com.nbabot`).
+
+No live-gate code touched. Guardrails: no commit/push beyond this doc, no live env vars, no live orders, no live-gate edits.
