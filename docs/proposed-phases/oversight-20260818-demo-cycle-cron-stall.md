@@ -613,3 +613,29 @@ not a code bug fixable remotely, the host (`Ellingtons-MacBook-Pro-4.local`) nee
 physical attention (`pmset -g log`, `launchctl list | grep com.nbabot`).
 
 No live-gate code touched. Guardrails: no commit/push beyond this doc, no live env vars, no live orders, no live-gate edits.
+
+**Update (2026-12-10 12:15 UTC):** re-checked. Still byte-for-byte identical to the
+2026-08-27 freeze point (`last_success_hours=10.845`,
+`last_cycle=2026-08-27T00:08:35.765807-04:00 edges=0 orders=0 hard_error=None`,
+`delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host=
+`Ellingtons-MacBook-Pro-4.local`, `commit=40b1b5374d79aca6254ec7565c611d523a2b2152`,
+`pnl.all_time=$81.8639`, `trends.cycle_success=1.0`, `pending_prs=20,21`). `main`
+still at `be48316`; PR #21 (`97a07d4`) and `codex/broad-slate-market-matcher`
+(`0e2ea4a`) unchanged; PR #22 also updated alongside this one. Elapsed since
+`delivery.last_success` is now ~104.91 days / ~2517.75 hours; since `last_cycle`,
+~105.34 days / ~2528.11 hours.
+
+Also fixed this cycle: this PR's description had regressed to the literal
+`@/tmp/.../scratchpad/pr20_body.txt` placeholder again (same bug as PR #22, see its
+doc's 2026-12-10 12:15 entry for the root cause — `gh pr create/edit --body "@file"`
+never expands `@file`; only `gh api ... -F body=@file`, with `-F` not `-f`, actually
+substitutes). Replaced it with real text via `gh api -X PATCH
+repos/.../pulls/20 -F body=@file` and verified by re-fetching.
+
+No push notification sent this cycle: using the 2026-12-08 04:15 UTC baseline (the
+more conservative of the two candidates discussed above), the gap is ~56h/~2.3 days,
+still well short of the ~8-day cadence. Next notify still due ~2026-12-16 if
+unresolved by then. Same root-cause conclusion as every check since 2026-08-27: not a
+code bug fixable remotely, the host needs physical attention.
+
+No live-gate code touched. Guardrails: no commit/push beyond this doc, no live env vars, no live orders, no live-gate edits.
