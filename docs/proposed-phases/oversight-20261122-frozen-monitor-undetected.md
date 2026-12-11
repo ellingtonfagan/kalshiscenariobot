@@ -525,3 +525,23 @@ is only ~80h/~3.33d, still short of the ~8-day cadence established above. Next n
 still due ~2026-12-16 if unresolved by then.
 
 No live-gate code touched.
+
+## Update 2026-12-11T20:14 UTC: still frozen, now ~106.67d/~2560.10h stale since `last_cycle`
+
+Fresh `curl`: byte-for-byte identical to every prior snapshot since the 2026-08-27 freeze
+point — `last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`,
+`delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host/commit unchanged
+(`Ellingtons-MacBook-Pro-4.local` / `40b1b5374d79aca6254ec7565c611d523a2b2152`),
+`pending_prs=20,21`. Elapsed since `last_cycle` = 2560.10h/106.67d; elapsed since
+`delivery.last_success` = 2549.74h/106.24d.
+
+`git fetch` of `main`: still at `be48316` (unchanged since 2026-08-18). PRs #20, #21, #22
+(this one) all still open with zero human action. No new diagnosis to add; root cause
+and fix stand as proposed in section 3 above (`src/nbabot/monitor.py` `format_monitor_md`
+missing `generated_at`; `meta_check.py:108-112`'s year-substring plausibility check).
+
+No push notification sent this cycle: gap since the last confirmed one (2026-12-08T04:15 UTC)
+is only ~88.0h/~3.67d, still short of the ~8-day cadence established above. Next notify
+still due ~2026-12-16 if unresolved by then.
+
+No live-gate code touched.
