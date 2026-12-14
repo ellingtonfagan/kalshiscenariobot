@@ -744,3 +744,27 @@ No push notification sent this cycle: gap since 2026-12-08T04:15 UTC baseline is
 2026-08-27: not a code bug fixable remotely, the host needs physical attention.
 
 No live-gate code touched.
+
+## Update 2026-12-14T04:14 UTC: still frozen, now ~109.00d/2616.09h stale since `last_cycle`
+
+Fresh `curl`: byte-for-byte identical to every prior snapshot since the 2026-08-27
+freeze point (`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`,
+`delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host/commit unchanged
+`Ellingtons-MacBook-Pro-4.local` / `40b1b5374d79aca6254ec7565c611d523a2b2152`,
+`pnl.all_time=$81.8639`, `trends.cycle_success=1.0`, `pending_prs=20,21`). Elapsed
+since `last_cycle` = 2616.09h/109.00d; elapsed since `delivery.last_success` =
+2605.73h/108.57d.
+
+`main` still at `be48316` (unchanged since 2026-08-18). PR #21 still at `97a07d4`
+(unchanged since 2026-08-27). PR #22 (`oversight-20261122-frozen-monitor-undetected`)
+updated alongside this one. PRs #20 (this one), #21, #22 all still open with zero
+human action. No new diagnosis to add.
+
+No push notification sent this cycle: gap since 2026-12-08T04:15 UTC baseline is
+~144h/~6.00 days, still short of the ~8-day cadence. Next notify still due
+~2026-12-16 if unresolved by then. Same root-cause conclusion as every check since
+2026-08-27: not a code bug fixable remotely, the host
+(`Ellingtons-MacBook-Pro-4.local`) needs physical attention (`pmset -g log`,
+`launchctl list | grep com.nbabot`).
+
+No live-gate code touched. Guardrails: no commit/push beyond this doc, no live env vars, no live orders, no live-gate edits.
