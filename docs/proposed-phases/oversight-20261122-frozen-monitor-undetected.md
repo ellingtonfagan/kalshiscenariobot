@@ -957,3 +957,21 @@ last confirmed notify was 2026-12-15T12:14 UTC (~63.9h ago), still under the
 ~8-day re-notify cadence. Next notify due around 2026-12-23 if still unresolved.
 
 No live-gate code touched.
+
+## Update 2026-12-18T12:09 UTC: still frozen, now ~113.33d/~2720h stale
+
+Fresh `curl`: byte-for-byte identical to every prior snapshot since the 2026-08-27
+freeze point — `last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`,
+`delivery.last_success=2026-08-27T14:30:02.695884+00:00`, `pending_prs=20,21`, host/commit
+unchanged. Elapsed since `last_cycle` is now ~113.33d/~2720h; since `delivery.last_success`
+~112.90d/~2709.65h.
+
+`git fetch`: `main`@`be48316` unchanged since 2026-08-18. PR #20, #21 and
+`codex/broad-slate-market-matcher` unchanged. PR #20 updated alongside this one.
+No fix landed for either this detection-gap issue or the underlying cron stall.
+
+No new diagnosis beyond section 2 above. No push notification sent this cycle:
+last confirmed notify was 2026-12-15T12:14 UTC (~71.9h ago), still under the
+~8-day re-notify cadence. Next notify due around 2026-12-23 if still unresolved.
+
+No live-gate code touched.
