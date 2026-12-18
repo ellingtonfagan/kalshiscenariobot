@@ -1013,3 +1013,27 @@ No push notification sent this cycle: last confirmed notify was 2026-12-15T12:14
 2026-12-23 if still unresolved by then.
 
 No live-gate code touched. Guardrails: no commit/push beyond this doc, no live env vars, no live orders, no live-gate edits.
+
+## Update 2026-12-18T20:17 UTC: still frozen, now ~113.67d/2728.1h stale since `last_cycle`
+
+Fresh `curl`: byte-for-byte identical to every prior snapshot since the 2026-08-27
+freeze point (`last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`,
+`delivery.last_success=2026-08-27T14:30:02.695884+00:00`, host/commit unchanged
+`Ellingtons-MacBook-Pro-4.local` / `40b1b5374d79aca6254ec7565c611d523a2b2152`,
+`pnl.all_time=$81.8639`, `trends.cycle_success=1.0`, `pending_prs=20,21`). Elapsed
+since `last_cycle` = 2728.1h/113.67d; elapsed since `delivery.last_success` =
+2717.8h/113.24d.
+
+`git log` of `main`: still at `be48316` (one unrelated commit landed since last
+check, "Install codex-runner + spec-writer subagents" — tooling only, no bot code).
+`codex/broad-slate-market-matcher` still exists on the remote, unchanged. PR #21
+unchanged. PR #22 updated alongside this one. PRs #20 (this one), #21, #22 all
+still open with zero human action, now ~122 days after this PR was first opened
+(2026-08-18). No new diagnosis to add; root cause unchanged: not fixable
+remotely, the host (`Ellingtons-MacBook-Pro-4.local`) needs physical attention.
+
+No push notification sent this cycle: last confirmed notify was 2026-12-15T12:14 UTC
+(~80.1h ago), still under the ~8-day re-notify cadence. Next notify due around
+2026-12-23 if still unresolved by then.
+
+No live-gate code touched. Guardrails: no commit/push beyond this doc, no live env vars, no live orders, no live-gate edits.
