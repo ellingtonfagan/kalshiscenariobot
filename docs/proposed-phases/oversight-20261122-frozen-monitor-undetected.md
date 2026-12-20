@@ -1090,3 +1090,22 @@ last confirmed notify was 2026-12-15T12:14 UTC (~119.9h ago), still under the
 ~8-day (~192h) re-notify cadence. Next notify due around 2026-12-23 if still unresolved.
 
 No live-gate code touched.
+
+## Update 2026-12-20T20:10 UTC: still frozen, now ~115.67d/~2776.0h stale
+
+Fresh `curl`: byte-for-byte identical to every prior snapshot since the 2026-08-27
+freeze point -- `last_success_hours=10.845`, `last_cycle=2026-08-27T00:08:35.765807-04:00`,
+`delivery.last_success=2026-08-27T14:30:02.695884+00:00`, `pending_prs=20,21`, host/commit
+unchanged (`Ellingtons-MacBook-Pro-4.local` / `40b1b5374d79aca6254ec7565c611d523a2b2152`),
+`pnl.all_time=$81.8639`, `trends.cycle_success=1.0`. Elapsed since `last_cycle` is now
+~115.67d/~2776.0h; since `delivery.last_success` ~115.24d/~2765.7h.
+
+`git fetch`: `main`@`be48316` unchanged since 2026-12-18 check. PR #20, #21 and
+`codex/broad-slate-market-matcher` unchanged. PR #20 updated alongside this one.
+No fix landed for either this detection-gap issue or the underlying cron stall.
+
+No new diagnosis beyond section 2 above. No push notification sent this cycle:
+last confirmed notify was 2026-12-15T12:14 UTC (~127.9h ago), still under the
+~8-day (~192h) re-notify cadence. Next notify due around 2026-12-23 if still unresolved.
+
+No live-gate code touched.
